@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cockatiel &amp; Quaker Parrot Genetic Calculator — Mandi's House Of Parrots</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #1b6ca8;
+      --accent-soft: #e8f3fc;
+      --male: #1a5fb4;
+      --male-bg: #eef5fc;
+      --female: #a51d68;
+      --female-bg: #fcf0f6;
+      --pill-bg: #eef1f5;
+      --pill-active: #1b6ca8;
+      --pill-active-text: #ffffff;
+      --shadow: 0 2px 8px rgba(31, 35, 40, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header.custom-header {
+      background: linear-gradient(135deg, #16324f 0%, #1b6ca8 100%);
+      color: #ffffff;
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    header.custom-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    header.custom-header .credit {
+      margin: 0 0 14px 0;
+      font-size: 0.98rem;
+      color: #e6f1fa;
+    }
+
+    header.custom-header .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header.custom-header .links a {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    header.custom-header .links a:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Pure CSS Radio Tabs - works even in sandboxed viewers without JS */
+    .species-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .species-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-label {
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .tab-label:hover {
+      background: #f0f4f8;
+      color: var(--text);
+    }
+
+    #species_cockatiel:checked ~ .species-tabs label[for="species_cockatiel"],
+    #species_quaker:checked ~ .species-tabs label[for="species_quaker"] {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .calc-panel {
+      display: none;
+    }
+
+    #species_cockatiel:checked ~ #panelCockatiel {
+      display: block;
+    }
+
+    #species_quaker:checked ~ #panelQuaker {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .toolbar .hint {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      background: #eef2f6;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #155686;
+    }
+
+    .parents-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 840px) {
+      .parents-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .parent-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .parent-header {
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .parent-card.male .parent-header {
+      background: var(--male-bg);
+      color: var(--male);
+    }
+
+    .parent-card.female .parent-header {
+      background: var(--female-bg);
+      color: var(--female);
+    }
+
+    .parent-summary {
+      padding: 10px 18px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 44px;
+    }
+
+    .group-title {
+      padding: 10px 18px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+      border-bottom: 1px solid #eef1f4;
+    }
+
+    .mutation-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 18px;
+      border-bottom: 1px solid #eef1f4;
+      gap: 10px;
+    }
+
+    .mutation-row.base-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .mutation-row:last-child {
+      border-bottom: none;
+    }
+
+    .mutation-name {
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .radio-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .radio-group input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-group label {
+      display: inline-block;
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      background: #ffffff;
+      border: 1px solid #d8dee4;
+      user-select: none;
+    }
+
+    .radio-group input[type="radio"]:checked + label {
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active);
+    }
+
+    .results-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sex-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .sex-box-header {
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .sex-box.male .sex-box-header {
+      background: var(--male-bg);
+      color: var(--male);
+      border-bottom: 1px solid #d4e4f7;
+    }
+
+    .sex-box.female .sex-box-header {
+      background: var(--female-bg);
+      color: var(--female);
+      border-bottom: 1px solid #f5d5e6;
+    }
+
+    .outcome-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .outcome-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid #eef1f4;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .outcome-item:last-child {
+      border-bottom: none;
+    }
+
+    .outcome-pct {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .outcome-desc {
+      font-size: 0.93rem;
+    }
+
+    .outcome-splits {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .copy-status {
+      font-size: 0.86rem;
+      color: #1a7f37;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .notes {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="custom-header">
+      <h1>Cockatiel &amp; Quaker Parrot Genetic Calculator</h1>
+      <p class="credit">
+        By: Amanda Waid McLemore. Cockatiel and Quaker parrot genetics expert, licensed breeder, author, educator, &amp; Owner/Founder of Mandi’s House Of Parrots in Thomasville AL, USA
+      </p>
+      <div class="links">
+        <a href="https://www.facebook.com/share/1DDbFRBeH9/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Facebook Page — Mandi’s House Of Parrots</a>
+        <a href="https://share.google/Nk0EwiJX32nUR7Sdj" target="_blank" rel="noopener noreferrer">Google Page — Mandi’s House Of Parrots</a>
+      </div>
+    </header>
+
+    <input type="radio" class="species-radio" name="species_tab" id="species_cockatiel" checked="checked" />
+    <input type="radio" class="species-radio" name="species_tab" id="species_quaker" />
+
+    <div class="species-tabs" role="tablist" aria-label="Species Selector">
+      <label class="tab-label" for="species_cockatiel">Cockatiel Calculator</label>
+      <label class="tab-label" for="species_quaker">Quaker Parrot Calculator</label>
+    </div>
+
+    <!-- ================= COCKATIEL PANEL ================= -->
+    <div id="panelCockatiel" class="calc-panel">
+      <div class="toolbar">
+        <span class="hint">Click None, Split, Visual, 1F, or 2F for each cockatiel parent. Results calculate automatically.</span>
+        <div>
+          <button type="button" class="btn" onclick="ctResetAll()">Reset Cockatiel Parents</button>
+        </div>
+      </div>
+
+      <div class="parents-grid">
+        <section class="parent-card male">
+          <div class="parent-header">Male Cockatiel (Cock — ZZ)</div>
+          <div class="parent-summary" id="ctMaleSummary">Wild-Type Grey (Normal)</div>
+          <div>
+<div class="group-title">Sex-Linked Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Lutino (Sex-Linked Ino)</span><div class="radio-group"><input type="radio" name="ct_male_lutino" id="ct_male_lutino_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'lutino', 'none')"><label for="ct_male_lutino_none">None</label><input type="radio" name="ct_male_lutino" id="ct_male_lutino_split" value="split" onchange="ctHandleOptionChange('male', 'lutino', 'split')"><label for="ct_male_lutino_split">Split</label><input type="radio" name="ct_male_lutino" id="ct_male_lutino_visual" value="visual" onchange="ctHandleOptionChange('male', 'lutino', 'visual')"><label for="ct_male_lutino_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Cinnamon</span><div class="radio-group"><input type="radio" name="ct_male_cinnamon" id="ct_male_cinnamon_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'cinnamon', 'none')"><label for="ct_male_cinnamon_none">None</label><input type="radio" name="ct_male_cinnamon" id="ct_male_cinnamon_split" value="split" onchange="ctHandleOptionChange('male', 'cinnamon', 'split')"><label for="ct_male_cinnamon_split">Split</label><input type="radio" name="ct_male_cinnamon" id="ct_male_cinnamon_visual" value="visual" onchange="ctHandleOptionChange('male', 'cinnamon', 'visual')"><label for="ct_male_cinnamon_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pearl (Opaline)</span><div class="radio-group"><input type="radio" name="ct_male_pearl" id="ct_male_pearl_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'pearl', 'none')"><label for="ct_male_pearl_none">None</label><input type="radio" name="ct_male_pearl" id="ct_male_pearl_split" value="split" onchange="ctHandleOptionChange('male', 'pearl', 'split')"><label for="ct_male_pearl_split">Split</label><input type="radio" name="ct_male_pearl" id="ct_male_pearl_visual" value="visual" onchange="ctHandleOptionChange('male', 'pearl', 'visual')"><label for="ct_male_pearl_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Sex-Linked Yellowcheek</span><div class="radio-group"><input type="radio" name="ct_male_sl_yellowcheek" id="ct_male_sl_yellowcheek_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'sl_yellowcheek', 'none')"><label for="ct_male_sl_yellowcheek_none">None</label><input type="radio" name="ct_male_sl_yellowcheek" id="ct_male_sl_yellowcheek_split" value="split" onchange="ctHandleOptionChange('male', 'sl_yellowcheek', 'split')"><label for="ct_male_sl_yellowcheek_split">Split</label><input type="radio" name="ct_male_sl_yellowcheek" id="ct_male_sl_yellowcheek_visual" value="visual" onchange="ctHandleOptionChange('male', 'sl_yellowcheek', 'visual')"><label for="ct_male_sl_yellowcheek_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Sex-Linked Recessive Silver</span><div class="radio-group"><input type="radio" name="ct_male_sl_silver" id="ct_male_sl_silver_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'sl_silver', 'none')"><label for="ct_male_sl_silver_none">None</label><input type="radio" name="ct_male_sl_silver" id="ct_male_sl_silver_split" value="split" onchange="ctHandleOptionChange('male', 'sl_silver', 'split')"><label for="ct_male_sl_silver_split">Split</label><input type="radio" name="ct_male_sl_silver" id="ct_male_sl_silver_visual" value="visual" onchange="ctHandleOptionChange('male', 'sl_silver', 'visual')"><label for="ct_male_sl_silver_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Recessive Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Pied (Anti-Dimorphic)</span><div class="radio-group"><input type="radio" name="ct_male_pied" id="ct_male_pied_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'pied', 'none')"><label for="ct_male_pied_none">None</label><input type="radio" name="ct_male_pied" id="ct_male_pied_split" value="split" onchange="ctHandleOptionChange('male', 'pied', 'split')"><label for="ct_male_pied_split">Split</label><input type="radio" name="ct_male_pied" id="ct_male_pied_visual" value="visual" onchange="ctHandleOptionChange('male', 'pied', 'visual')"><label for="ct_male_pied_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Whiteface</span><div class="radio-group"><input type="radio" name="ct_male_whiteface" id="ct_male_whiteface_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'whiteface', 'none')"><label for="ct_male_whiteface_none">None</label><input type="radio" name="ct_male_whiteface" id="ct_male_whiteface_split" value="split" onchange="ctHandleOptionChange('male', 'whiteface', 'split')"><label for="ct_male_whiteface_split">Split</label><input type="radio" name="ct_male_whiteface" id="ct_male_whiteface_visual" value="visual" onchange="ctHandleOptionChange('male', 'whiteface', 'visual')"><label for="ct_male_whiteface_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pastelface</span><div class="radio-group"><input type="radio" name="ct_male_pastelface" id="ct_male_pastelface_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'pastelface', 'none')"><label for="ct_male_pastelface_none">None</label><input type="radio" name="ct_male_pastelface" id="ct_male_pastelface_split" value="split" onchange="ctHandleOptionChange('male', 'pastelface', 'split')"><label for="ct_male_pastelface_split">Split</label><input type="radio" name="ct_male_pastelface" id="ct_male_pastelface_visual" value="visual" onchange="ctHandleOptionChange('male', 'pastelface', 'visual')"><label for="ct_male_pastelface_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Creamface</span><div class="radio-group"><input type="radio" name="ct_male_creamface" id="ct_male_creamface_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'creamface', 'none')"><label for="ct_male_creamface_none">None</label><input type="radio" name="ct_male_creamface" id="ct_male_creamface_split" value="split" onchange="ctHandleOptionChange('male', 'creamface', 'split')"><label for="ct_male_creamface_split">Split</label><input type="radio" name="ct_male_creamface" id="ct_male_creamface_visual" value="visual" onchange="ctHandleOptionChange('male', 'creamface', 'visual')"><label for="ct_male_creamface_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Bronze Fallow</span><div class="radio-group"><input type="radio" name="ct_male_bronze_fallow" id="ct_male_bronze_fallow_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'bronze_fallow', 'none')"><label for="ct_male_bronze_fallow_none">None</label><input type="radio" name="ct_male_bronze_fallow" id="ct_male_bronze_fallow_split" value="split" onchange="ctHandleOptionChange('male', 'bronze_fallow', 'split')"><label for="ct_male_bronze_fallow_split">Split</label><input type="radio" name="ct_male_bronze_fallow" id="ct_male_bronze_fallow_visual" value="visual" onchange="ctHandleOptionChange('male', 'bronze_fallow', 'visual')"><label for="ct_male_bronze_fallow_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Ashen Fallow (Recessive Silver)</span><div class="radio-group"><input type="radio" name="ct_male_ashen_fallow" id="ct_male_ashen_fallow_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'ashen_fallow', 'none')"><label for="ct_male_ashen_fallow_none">None</label><input type="radio" name="ct_male_ashen_fallow" id="ct_male_ashen_fallow_split" value="split" onchange="ctHandleOptionChange('male', 'ashen_fallow', 'split')"><label for="ct_male_ashen_fallow_split">Split</label><input type="radio" name="ct_male_ashen_fallow" id="ct_male_ashen_fallow_visual" value="visual" onchange="ctHandleOptionChange('male', 'ashen_fallow', 'visual')"><label for="ct_male_ashen_fallow_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Emerald</span><div class="radio-group"><input type="radio" name="ct_male_emerald" id="ct_male_emerald_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'emerald', 'none')"><label for="ct_male_emerald_none">None</label><input type="radio" name="ct_male_emerald" id="ct_male_emerald_split" value="split" onchange="ctHandleOptionChange('male', 'emerald', 'split')"><label for="ct_male_emerald_split">Split</label><input type="radio" name="ct_male_emerald" id="ct_male_emerald_visual" value="visual" onchange="ctHandleOptionChange('male', 'emerald', 'visual')"><label for="ct_male_emerald_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Edged (Recessive)</span><div class="radio-group"><input type="radio" name="ct_male_edged_rec" id="ct_male_edged_rec_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'edged_rec', 'none')"><label for="ct_male_edged_rec_none">None</label><input type="radio" name="ct_male_edged_rec" id="ct_male_edged_rec_split" value="split" onchange="ctHandleOptionChange('male', 'edged_rec', 'split')"><label for="ct_male_edged_rec_split">Split</label><input type="radio" name="ct_male_edged_rec" id="ct_male_edged_rec_visual" value="visual" onchange="ctHandleOptionChange('male', 'edged_rec', 'visual')"><label for="ct_male_edged_rec_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Dominant Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Dominant Silver</span><div class="radio-group"><input type="radio" name="ct_male_dom_silver" id="ct_male_dom_silver_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'dom_silver', 'none')"><label for="ct_male_dom_silver_none">None</label><input type="radio" name="ct_male_dom_silver" id="ct_male_dom_silver_1f" value="1f" onchange="ctHandleOptionChange('male', 'dom_silver', '1f')"><label for="ct_male_dom_silver_1f">1F</label><input type="radio" name="ct_male_dom_silver" id="ct_male_dom_silver_2f" value="2f" onchange="ctHandleOptionChange('male', 'dom_silver', '2f')"><label for="ct_male_dom_silver_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Yellowcheek</span><div class="radio-group"><input type="radio" name="ct_male_dom_yellowcheek" id="ct_male_dom_yellowcheek_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'dom_yellowcheek', 'none')"><label for="ct_male_dom_yellowcheek_none">None</label><input type="radio" name="ct_male_dom_yellowcheek" id="ct_male_dom_yellowcheek_1f" value="1f" onchange="ctHandleOptionChange('male', 'dom_yellowcheek', '1f')"><label for="ct_male_dom_yellowcheek_1f">1F</label><input type="radio" name="ct_male_dom_yellowcheek" id="ct_male_dom_yellowcheek_2f" value="2f" onchange="ctHandleOptionChange('male', 'dom_yellowcheek', '2f')"><label for="ct_male_dom_yellowcheek_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Edged</span><div class="radio-group"><input type="radio" name="ct_male_dom_edged" id="ct_male_dom_edged_none" value="none" checked="checked" onchange="ctHandleOptionChange('male', 'dom_edged', 'none')"><label for="ct_male_dom_edged_none">None</label><input type="radio" name="ct_male_dom_edged" id="ct_male_dom_edged_1f" value="1f" onchange="ctHandleOptionChange('male', 'dom_edged', '1f')"><label for="ct_male_dom_edged_1f">1F</label><input type="radio" name="ct_male_dom_edged" id="ct_male_dom_edged_2f" value="2f" onchange="ctHandleOptionChange('male', 'dom_edged', '2f')"><label for="ct_male_dom_edged_2f">2F</label></div></div>
+          </div>
+        </section>
+
+        <section class="parent-card female">
+          <div class="parent-header">Female Cockatiel (Hen — ZW)</div>
+          <div class="parent-summary" id="ctFemaleSummary">Wild-Type Grey (Normal)</div>
+          <div>
+<div class="group-title">Sex-Linked Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Lutino (Sex-Linked Ino)</span><div class="radio-group"><input type="radio" name="ct_female_lutino" id="ct_female_lutino_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'lutino', 'none')"><label for="ct_female_lutino_none">None</label><input type="radio" name="ct_female_lutino" id="ct_female_lutino_visual" value="visual" onchange="ctHandleOptionChange('female', 'lutino', 'visual')"><label for="ct_female_lutino_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Cinnamon</span><div class="radio-group"><input type="radio" name="ct_female_cinnamon" id="ct_female_cinnamon_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'cinnamon', 'none')"><label for="ct_female_cinnamon_none">None</label><input type="radio" name="ct_female_cinnamon" id="ct_female_cinnamon_visual" value="visual" onchange="ctHandleOptionChange('female', 'cinnamon', 'visual')"><label for="ct_female_cinnamon_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pearl (Opaline)</span><div class="radio-group"><input type="radio" name="ct_female_pearl" id="ct_female_pearl_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'pearl', 'none')"><label for="ct_female_pearl_none">None</label><input type="radio" name="ct_female_pearl" id="ct_female_pearl_visual" value="visual" onchange="ctHandleOptionChange('female', 'pearl', 'visual')"><label for="ct_female_pearl_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Sex-Linked Yellowcheek</span><div class="radio-group"><input type="radio" name="ct_female_sl_yellowcheek" id="ct_female_sl_yellowcheek_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'sl_yellowcheek', 'none')"><label for="ct_female_sl_yellowcheek_none">None</label><input type="radio" name="ct_female_sl_yellowcheek" id="ct_female_sl_yellowcheek_visual" value="visual" onchange="ctHandleOptionChange('female', 'sl_yellowcheek', 'visual')"><label for="ct_female_sl_yellowcheek_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Sex-Linked Recessive Silver</span><div class="radio-group"><input type="radio" name="ct_female_sl_silver" id="ct_female_sl_silver_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'sl_silver', 'none')"><label for="ct_female_sl_silver_none">None</label><input type="radio" name="ct_female_sl_silver" id="ct_female_sl_silver_visual" value="visual" onchange="ctHandleOptionChange('female', 'sl_silver', 'visual')"><label for="ct_female_sl_silver_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Recessive Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Pied (Anti-Dimorphic)</span><div class="radio-group"><input type="radio" name="ct_female_pied" id="ct_female_pied_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'pied', 'none')"><label for="ct_female_pied_none">None</label><input type="radio" name="ct_female_pied" id="ct_female_pied_split" value="split" onchange="ctHandleOptionChange('female', 'pied', 'split')"><label for="ct_female_pied_split">Split</label><input type="radio" name="ct_female_pied" id="ct_female_pied_visual" value="visual" onchange="ctHandleOptionChange('female', 'pied', 'visual')"><label for="ct_female_pied_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Whiteface</span><div class="radio-group"><input type="radio" name="ct_female_whiteface" id="ct_female_whiteface_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'whiteface', 'none')"><label for="ct_female_whiteface_none">None</label><input type="radio" name="ct_female_whiteface" id="ct_female_whiteface_split" value="split" onchange="ctHandleOptionChange('female', 'whiteface', 'split')"><label for="ct_female_whiteface_split">Split</label><input type="radio" name="ct_female_whiteface" id="ct_female_whiteface_visual" value="visual" onchange="ctHandleOptionChange('female', 'whiteface', 'visual')"><label for="ct_female_whiteface_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pastelface</span><div class="radio-group"><input type="radio" name="ct_female_pastelface" id="ct_female_pastelface_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'pastelface', 'none')"><label for="ct_female_pastelface_none">None</label><input type="radio" name="ct_female_pastelface" id="ct_female_pastelface_split" value="split" onchange="ctHandleOptionChange('female', 'pastelface', 'split')"><label for="ct_female_pastelface_split">Split</label><input type="radio" name="ct_female_pastelface" id="ct_female_pastelface_visual" value="visual" onchange="ctHandleOptionChange('female', 'pastelface', 'visual')"><label for="ct_female_pastelface_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Creamface</span><div class="radio-group"><input type="radio" name="ct_female_creamface" id="ct_female_creamface_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'creamface', 'none')"><label for="ct_female_creamface_none">None</label><input type="radio" name="ct_female_creamface" id="ct_female_creamface_split" value="split" onchange="ctHandleOptionChange('female', 'creamface', 'split')"><label for="ct_female_creamface_split">Split</label><input type="radio" name="ct_female_creamface" id="ct_female_creamface_visual" value="visual" onchange="ctHandleOptionChange('female', 'creamface', 'visual')"><label for="ct_female_creamface_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Bronze Fallow</span><div class="radio-group"><input type="radio" name="ct_female_bronze_fallow" id="ct_female_bronze_fallow_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'bronze_fallow', 'none')"><label for="ct_female_bronze_fallow_none">None</label><input type="radio" name="ct_female_bronze_fallow" id="ct_female_bronze_fallow_split" value="split" onchange="ctHandleOptionChange('female', 'bronze_fallow', 'split')"><label for="ct_female_bronze_fallow_split">Split</label><input type="radio" name="ct_female_bronze_fallow" id="ct_female_bronze_fallow_visual" value="visual" onchange="ctHandleOptionChange('female', 'bronze_fallow', 'visual')"><label for="ct_female_bronze_fallow_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Ashen Fallow (Recessive Silver)</span><div class="radio-group"><input type="radio" name="ct_female_ashen_fallow" id="ct_female_ashen_fallow_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'ashen_fallow', 'none')"><label for="ct_female_ashen_fallow_none">None</label><input type="radio" name="ct_female_ashen_fallow" id="ct_female_ashen_fallow_split" value="split" onchange="ctHandleOptionChange('female', 'ashen_fallow', 'split')"><label for="ct_female_ashen_fallow_split">Split</label><input type="radio" name="ct_female_ashen_fallow" id="ct_female_ashen_fallow_visual" value="visual" onchange="ctHandleOptionChange('female', 'ashen_fallow', 'visual')"><label for="ct_female_ashen_fallow_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Emerald</span><div class="radio-group"><input type="radio" name="ct_female_emerald" id="ct_female_emerald_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'emerald', 'none')"><label for="ct_female_emerald_none">None</label><input type="radio" name="ct_female_emerald" id="ct_female_emerald_split" value="split" onchange="ctHandleOptionChange('female', 'emerald', 'split')"><label for="ct_female_emerald_split">Split</label><input type="radio" name="ct_female_emerald" id="ct_female_emerald_visual" value="visual" onchange="ctHandleOptionChange('female', 'emerald', 'visual')"><label for="ct_female_emerald_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Edged (Recessive)</span><div class="radio-group"><input type="radio" name="ct_female_edged_rec" id="ct_female_edged_rec_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'edged_rec', 'none')"><label for="ct_female_edged_rec_none">None</label><input type="radio" name="ct_female_edged_rec" id="ct_female_edged_rec_split" value="split" onchange="ctHandleOptionChange('female', 'edged_rec', 'split')"><label for="ct_female_edged_rec_split">Split</label><input type="radio" name="ct_female_edged_rec" id="ct_female_edged_rec_visual" value="visual" onchange="ctHandleOptionChange('female', 'edged_rec', 'visual')"><label for="ct_female_edged_rec_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Dominant Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Dominant Silver</span><div class="radio-group"><input type="radio" name="ct_female_dom_silver" id="ct_female_dom_silver_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'dom_silver', 'none')"><label for="ct_female_dom_silver_none">None</label><input type="radio" name="ct_female_dom_silver" id="ct_female_dom_silver_1f" value="1f" onchange="ctHandleOptionChange('female', 'dom_silver', '1f')"><label for="ct_female_dom_silver_1f">1F</label><input type="radio" name="ct_female_dom_silver" id="ct_female_dom_silver_2f" value="2f" onchange="ctHandleOptionChange('female', 'dom_silver', '2f')"><label for="ct_female_dom_silver_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Yellowcheek</span><div class="radio-group"><input type="radio" name="ct_female_dom_yellowcheek" id="ct_female_dom_yellowcheek_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'dom_yellowcheek', 'none')"><label for="ct_female_dom_yellowcheek_none">None</label><input type="radio" name="ct_female_dom_yellowcheek" id="ct_female_dom_yellowcheek_1f" value="1f" onchange="ctHandleOptionChange('female', 'dom_yellowcheek', '1f')"><label for="ct_female_dom_yellowcheek_1f">1F</label><input type="radio" name="ct_female_dom_yellowcheek" id="ct_female_dom_yellowcheek_2f" value="2f" onchange="ctHandleOptionChange('female', 'dom_yellowcheek', '2f')"><label for="ct_female_dom_yellowcheek_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Edged</span><div class="radio-group"><input type="radio" name="ct_female_dom_edged" id="ct_female_dom_edged_none" value="none" checked="checked" onchange="ctHandleOptionChange('female', 'dom_edged', 'none')"><label for="ct_female_dom_edged_none">None</label><input type="radio" name="ct_female_dom_edged" id="ct_female_dom_edged_1f" value="1f" onchange="ctHandleOptionChange('female', 'dom_edged', '1f')"><label for="ct_female_dom_edged_1f">1F</label><input type="radio" name="ct_female_dom_edged" id="ct_female_dom_edged_2f" value="2f" onchange="ctHandleOptionChange('female', 'dom_edged', '2f')"><label for="ct_female_dom_edged_2f">2F</label></div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="results-card">
+        <div class="results-header">
+          <h2>Predicted Cockatiel Offspring</h2>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="ctCopyResults()">Copy Results as Text</button>
+            <span class="copy-status" id="ctCopyStatus"></span>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="sex-box male">
+            <div class="sex-box-header">Male Chicks (50% of Clutch)</div>
+            <ul class="outcome-list" id="ctMaleResults">
+              <li class="outcome-item">
+                <div class="outcome-desc">Wild-Type Grey (Normal)</div>
+                <span class="outcome-pct">100%</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sex-box female">
+            <div class="sex-box-header">Female Chicks (50% of Clutch)</div>
+            <ul class="outcome-list" id="ctFemaleResults">
+              <li class="outcome-item">
+                <div class="outcome-desc">Wild-Type Grey (Normal)</div>
+                <span class="outcome-pct">100%</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="notes">
+          <strong>Cockatiel Genetic Notes:</strong> Females carry only one Z chromosome, so sex-linked mutations (Lutino, Cinnamon, Pearl, Sex-Linked Yellowcheek, Sex-Linked Recessive Silver) are either Visual or Not Carried—hens cannot be split to sex-linked traits. Whiteface, Pastelface, and Creamface act as alleles at the same autosomal locus (Whiteface is recessive to Pastelface and Creamface; Creamface is recessive to Pastelface).
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= QUAKER PARROT PANEL ================= -->
+    <div id="panelQuaker" class="calc-panel">
+      <div class="toolbar">
+        <span class="hint">Select base color and click None, Split, Visual, 1F, or 2F for each Quaker parent. Results calculate automatically.</span>
+        <div>
+          <button type="button" class="btn" onclick="qkResetAll()">Reset Quaker Parents</button>
+        </div>
+      </div>
+
+      <div class="parents-grid">
+        <section class="parent-card male">
+          <div class="parent-header">Male Quaker Parrot (Cock — ZZ)</div>
+          <div class="parent-summary" id="qkMaleSummary">Green (Wild-Type)</div>
+          <div>
+<div class="group-title">Base Color Series (Blue / Turquoise Locus)</div><div class="mutation-row base-row"><span class="mutation-name">Base Series</span><div class="radio-group"><input type="radio" name="qk_male_base" id="qk_male_base_green" value="green" checked="checked" onchange="qkHandleBaseChange('male', 'green')"><label for="qk_male_base_green">Green</label><input type="radio" name="qk_male_base" id="qk_male_base_green_split_blue" value="green_split_blue" onchange="qkHandleBaseChange('male', 'green_split_blue')"><label for="qk_male_base_green_split_blue">Green split Blue</label><input type="radio" name="qk_male_base" id="qk_male_base_green_split_turq" value="green_split_turq" onchange="qkHandleBaseChange('male', 'green_split_turq')"><label for="qk_male_base_green_split_turq">Green split Turquoise</label><input type="radio" name="qk_male_base" id="qk_male_base_blue" value="blue" onchange="qkHandleBaseChange('male', 'blue')"><label for="qk_male_base_blue">Blue</label><input type="radio" name="qk_male_base" id="qk_male_base_turq_blue" value="turq_blue" onchange="qkHandleBaseChange('male', 'turq_blue')"><label for="qk_male_base_turq_blue">Turquoise-Blue</label><input type="radio" name="qk_male_base" id="qk_male_base_turquoise" value="turquoise" onchange="qkHandleBaseChange('male', 'turquoise')"><label for="qk_male_base_turquoise">Turquoise</label></div></div>
+<div class="group-title">Sex-Linked Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Opaline</span><div class="radio-group"><input type="radio" name="qk_male_opaline" id="qk_male_opaline_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'opaline', 'none')"><label for="qk_male_opaline_none">None</label><input type="radio" name="qk_male_opaline" id="qk_male_opaline_split" value="split" onchange="qkHandleOptionChange('male', 'opaline', 'split')"><label for="qk_male_opaline_split">Split</label><input type="radio" name="qk_male_opaline" id="qk_male_opaline_visual" value="visual" onchange="qkHandleOptionChange('male', 'opaline', 'visual')"><label for="qk_male_opaline_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pallid</span><div class="radio-group"><input type="radio" name="qk_male_pallid" id="qk_male_pallid_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'pallid', 'none')"><label for="qk_male_pallid_none">None</label><input type="radio" name="qk_male_pallid" id="qk_male_pallid_split" value="split" onchange="qkHandleOptionChange('male', 'pallid', 'split')"><label for="qk_male_pallid_split">Split</label><input type="radio" name="qk_male_pallid" id="qk_male_pallid_visual" value="visual" onchange="qkHandleOptionChange('male', 'pallid', 'visual')"><label for="qk_male_pallid_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Ino (Lutino / Albino)</span><div class="radio-group"><input type="radio" name="qk_male_ino" id="qk_male_ino_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'ino', 'none')"><label for="qk_male_ino_none">None</label><input type="radio" name="qk_male_ino" id="qk_male_ino_split" value="split" onchange="qkHandleOptionChange('male', 'ino', 'split')"><label for="qk_male_ino_split">Split</label><input type="radio" name="qk_male_ino" id="qk_male_ino_visual" value="visual" onchange="qkHandleOptionChange('male', 'ino', 'visual')"><label for="qk_male_ino_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Cinnamon</span><div class="radio-group"><input type="radio" name="qk_male_cinnamon" id="qk_male_cinnamon_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'cinnamon', 'none')"><label for="qk_male_cinnamon_none">None</label><input type="radio" name="qk_male_cinnamon" id="qk_male_cinnamon_split" value="split" onchange="qkHandleOptionChange('male', 'cinnamon', 'split')"><label for="qk_male_cinnamon_split">Split</label><input type="radio" name="qk_male_cinnamon" id="qk_male_cinnamon_visual" value="visual" onchange="qkHandleOptionChange('male', 'cinnamon', 'visual')"><label for="qk_male_cinnamon_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Crossover (Pallid-Opaline)</span><div class="radio-group"><input type="radio" name="qk_male_crossover" id="qk_male_crossover_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'crossover', 'none')"><label for="qk_male_crossover_none">None</label><input type="radio" name="qk_male_crossover" id="qk_male_crossover_split" value="split" onchange="qkHandleOptionChange('male', 'crossover', 'split')"><label for="qk_male_crossover_split">Split</label><input type="radio" name="qk_male_crossover" id="qk_male_crossover_visual" value="visual" onchange="qkHandleOptionChange('male', 'crossover', 'visual')"><label for="qk_male_crossover_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Recessive Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Fallow (Bronze / Dun)</span><div class="radio-group"><input type="radio" name="qk_male_fallow" id="qk_male_fallow_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'fallow', 'none')"><label for="qk_male_fallow_none">None</label><input type="radio" name="qk_male_fallow" id="qk_male_fallow_split" value="split" onchange="qkHandleOptionChange('male', 'fallow', 'split')"><label for="qk_male_fallow_split">Split</label><input type="radio" name="qk_male_fallow" id="qk_male_fallow_visual" value="visual" onchange="qkHandleOptionChange('male', 'fallow', 'visual')"><label for="qk_male_fallow_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pied (Recessive)</span><div class="radio-group"><input type="radio" name="qk_male_pied" id="qk_male_pied_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'pied', 'none')"><label for="qk_male_pied_none">None</label><input type="radio" name="qk_male_pied" id="qk_male_pied_split" value="split" onchange="qkHandleOptionChange('male', 'pied', 'split')"><label for="qk_male_pied_split">Split</label><input type="radio" name="qk_male_pied" id="qk_male_pied_visual" value="visual" onchange="qkHandleOptionChange('male', 'pied', 'visual')"><label for="qk_male_pied_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dilute</span><div class="radio-group"><input type="radio" name="qk_male_dilute" id="qk_male_dilute_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'dilute', 'none')"><label for="qk_male_dilute_none">None</label><input type="radio" name="qk_male_dilute" id="qk_male_dilute_split" value="split" onchange="qkHandleOptionChange('male', 'dilute', 'split')"><label for="qk_male_dilute_split">Split</label><input type="radio" name="qk_male_dilute" id="qk_male_dilute_visual" value="visual" onchange="qkHandleOptionChange('male', 'dilute', 'visual')"><label for="qk_male_dilute_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Incomplete Dominant / Dominant Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Dark Factor (Dark Green / Cobalt / Mauve)</span><div class="radio-group"><input type="radio" name="qk_male_dark_factor" id="qk_male_dark_factor_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'dark_factor', 'none')"><label for="qk_male_dark_factor_none">None</label><input type="radio" name="qk_male_dark_factor" id="qk_male_dark_factor_1f" value="1f" onchange="qkHandleOptionChange('male', 'dark_factor', '1f')"><label for="qk_male_dark_factor_1f">1F</label><input type="radio" name="qk_male_dark_factor" id="qk_male_dark_factor_2f" value="2f" onchange="qkHandleOptionChange('male', 'dark_factor', '2f')"><label for="qk_male_dark_factor_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Misty</span><div class="radio-group"><input type="radio" name="qk_male_misty" id="qk_male_misty_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'misty', 'none')"><label for="qk_male_misty_none">None</label><input type="radio" name="qk_male_misty" id="qk_male_misty_1f" value="1f" onchange="qkHandleOptionChange('male', 'misty', '1f')"><label for="qk_male_misty_1f">1F</label><input type="radio" name="qk_male_misty" id="qk_male_misty_2f" value="2f" onchange="qkHandleOptionChange('male', 'misty', '2f')"><label for="qk_male_misty_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Pied</span><div class="radio-group"><input type="radio" name="qk_male_dominant_pied" id="qk_male_dominant_pied_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'dominant_pied', 'none')"><label for="qk_male_dominant_pied_none">None</label><input type="radio" name="qk_male_dominant_pied" id="qk_male_dominant_pied_1f" value="1f" onchange="qkHandleOptionChange('male', 'dominant_pied', '1f')"><label for="qk_male_dominant_pied_1f">1F</label><input type="radio" name="qk_male_dominant_pied" id="qk_male_dominant_pied_2f" value="2f" onchange="qkHandleOptionChange('male', 'dominant_pied', '2f')"><label for="qk_male_dominant_pied_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Grey</span><div class="radio-group"><input type="radio" name="qk_male_grey" id="qk_male_grey_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'grey', 'none')"><label for="qk_male_grey_none">None</label><input type="radio" name="qk_male_grey" id="qk_male_grey_1f" value="1f" onchange="qkHandleOptionChange('male', 'grey', '1f')"><label for="qk_male_grey_1f">1F</label><input type="radio" name="qk_male_grey" id="qk_male_grey_2f" value="2f" onchange="qkHandleOptionChange('male', 'grey', '2f')"><label for="qk_male_grey_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Edged (Dominant)</span><div class="radio-group"><input type="radio" name="qk_male_edged" id="qk_male_edged_none" value="none" checked="checked" onchange="qkHandleOptionChange('male', 'edged', 'none')"><label for="qk_male_edged_none">None</label><input type="radio" name="qk_male_edged" id="qk_male_edged_1f" value="1f" onchange="qkHandleOptionChange('male', 'edged', '1f')"><label for="qk_male_edged_1f">1F</label><input type="radio" name="qk_male_edged" id="qk_male_edged_2f" value="2f" onchange="qkHandleOptionChange('male', 'edged', '2f')"><label for="qk_male_edged_2f">2F</label></div></div>
+          </div>
+        </section>
+
+        <section class="parent-card female">
+          <div class="parent-header">Female Quaker Parrot (Hen — ZW)</div>
+          <div class="parent-summary" id="qkFemaleSummary">Green (Wild-Type)</div>
+          <div>
+<div class="group-title">Base Color Series (Blue / Turquoise Locus)</div><div class="mutation-row base-row"><span class="mutation-name">Base Series</span><div class="radio-group"><input type="radio" name="qk_female_base" id="qk_female_base_green" value="green" checked="checked" onchange="qkHandleBaseChange('female', 'green')"><label for="qk_female_base_green">Green</label><input type="radio" name="qk_female_base" id="qk_female_base_green_split_blue" value="green_split_blue" onchange="qkHandleBaseChange('female', 'green_split_blue')"><label for="qk_female_base_green_split_blue">Green split Blue</label><input type="radio" name="qk_female_base" id="qk_female_base_green_split_turq" value="green_split_turq" onchange="qkHandleBaseChange('female', 'green_split_turq')"><label for="qk_female_base_green_split_turq">Green split Turquoise</label><input type="radio" name="qk_female_base" id="qk_female_base_blue" value="blue" onchange="qkHandleBaseChange('female', 'blue')"><label for="qk_female_base_blue">Blue</label><input type="radio" name="qk_female_base" id="qk_female_base_turq_blue" value="turq_blue" onchange="qkHandleBaseChange('female', 'turq_blue')"><label for="qk_female_base_turq_blue">Turquoise-Blue</label><input type="radio" name="qk_female_base" id="qk_female_base_turquoise" value="turquoise" onchange="qkHandleBaseChange('female', 'turquoise')"><label for="qk_female_base_turquoise">Turquoise</label></div></div>
+<div class="group-title">Sex-Linked Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Opaline</span><div class="radio-group"><input type="radio" name="qk_female_opaline" id="qk_female_opaline_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'opaline', 'none')"><label for="qk_female_opaline_none">None</label><input type="radio" name="qk_female_opaline" id="qk_female_opaline_visual" value="visual" onchange="qkHandleOptionChange('female', 'opaline', 'visual')"><label for="qk_female_opaline_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pallid</span><div class="radio-group"><input type="radio" name="qk_female_pallid" id="qk_female_pallid_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'pallid', 'none')"><label for="qk_female_pallid_none">None</label><input type="radio" name="qk_female_pallid" id="qk_female_pallid_visual" value="visual" onchange="qkHandleOptionChange('female', 'pallid', 'visual')"><label for="qk_female_pallid_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Ino (Lutino / Albino)</span><div class="radio-group"><input type="radio" name="qk_female_ino" id="qk_female_ino_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'ino', 'none')"><label for="qk_female_ino_none">None</label><input type="radio" name="qk_female_ino" id="qk_female_ino_visual" value="visual" onchange="qkHandleOptionChange('female', 'ino', 'visual')"><label for="qk_female_ino_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Cinnamon</span><div class="radio-group"><input type="radio" name="qk_female_cinnamon" id="qk_female_cinnamon_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'cinnamon', 'none')"><label for="qk_female_cinnamon_none">None</label><input type="radio" name="qk_female_cinnamon" id="qk_female_cinnamon_visual" value="visual" onchange="qkHandleOptionChange('female', 'cinnamon', 'visual')"><label for="qk_female_cinnamon_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Crossover (Pallid-Opaline)</span><div class="radio-group"><input type="radio" name="qk_female_crossover" id="qk_female_crossover_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'crossover', 'none')"><label for="qk_female_crossover_none">None</label><input type="radio" name="qk_female_crossover" id="qk_female_crossover_visual" value="visual" onchange="qkHandleOptionChange('female', 'crossover', 'visual')"><label for="qk_female_crossover_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Recessive Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Fallow (Bronze / Dun)</span><div class="radio-group"><input type="radio" name="qk_female_fallow" id="qk_female_fallow_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'fallow', 'none')"><label for="qk_female_fallow_none">None</label><input type="radio" name="qk_female_fallow" id="qk_female_fallow_split" value="split" onchange="qkHandleOptionChange('female', 'fallow', 'split')"><label for="qk_female_fallow_split">Split</label><input type="radio" name="qk_female_fallow" id="qk_female_fallow_visual" value="visual" onchange="qkHandleOptionChange('female', 'fallow', 'visual')"><label for="qk_female_fallow_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Pied (Recessive)</span><div class="radio-group"><input type="radio" name="qk_female_pied" id="qk_female_pied_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'pied', 'none')"><label for="qk_female_pied_none">None</label><input type="radio" name="qk_female_pied" id="qk_female_pied_split" value="split" onchange="qkHandleOptionChange('female', 'pied', 'split')"><label for="qk_female_pied_split">Split</label><input type="radio" name="qk_female_pied" id="qk_female_pied_visual" value="visual" onchange="qkHandleOptionChange('female', 'pied', 'visual')"><label for="qk_female_pied_visual">Visual</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dilute</span><div class="radio-group"><input type="radio" name="qk_female_dilute" id="qk_female_dilute_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'dilute', 'none')"><label for="qk_female_dilute_none">None</label><input type="radio" name="qk_female_dilute" id="qk_female_dilute_split" value="split" onchange="qkHandleOptionChange('female', 'dilute', 'split')"><label for="qk_female_dilute_split">Split</label><input type="radio" name="qk_female_dilute" id="qk_female_dilute_visual" value="visual" onchange="qkHandleOptionChange('female', 'dilute', 'visual')"><label for="qk_female_dilute_visual">Visual</label></div></div>
+<div class="group-title">Autosomal Incomplete Dominant / Dominant Mutations</div>
+<div class="mutation-row"><span class="mutation-name">Dark Factor (Dark Green / Cobalt / Mauve)</span><div class="radio-group"><input type="radio" name="qk_female_dark_factor" id="qk_female_dark_factor_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'dark_factor', 'none')"><label for="qk_female_dark_factor_none">None</label><input type="radio" name="qk_female_dark_factor" id="qk_female_dark_factor_1f" value="1f" onchange="qkHandleOptionChange('female', 'dark_factor', '1f')"><label for="qk_female_dark_factor_1f">1F</label><input type="radio" name="qk_female_dark_factor" id="qk_female_dark_factor_2f" value="2f" onchange="qkHandleOptionChange('female', 'dark_factor', '2f')"><label for="qk_female_dark_factor_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Misty</span><div class="radio-group"><input type="radio" name="qk_female_misty" id="qk_female_misty_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'misty', 'none')"><label for="qk_female_misty_none">None</label><input type="radio" name="qk_female_misty" id="qk_female_misty_1f" value="1f" onchange="qkHandleOptionChange('female', 'misty', '1f')"><label for="qk_female_misty_1f">1F</label><input type="radio" name="qk_female_misty" id="qk_female_misty_2f" value="2f" onchange="qkHandleOptionChange('female', 'misty', '2f')"><label for="qk_female_misty_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Pied</span><div class="radio-group"><input type="radio" name="qk_female_dominant_pied" id="qk_female_dominant_pied_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'dominant_pied', 'none')"><label for="qk_female_dominant_pied_none">None</label><input type="radio" name="qk_female_dominant_pied" id="qk_female_dominant_pied_1f" value="1f" onchange="qkHandleOptionChange('female', 'dominant_pied', '1f')"><label for="qk_female_dominant_pied_1f">1F</label><input type="radio" name="qk_female_dominant_pied" id="qk_female_dominant_pied_2f" value="2f" onchange="qkHandleOptionChange('female', 'dominant_pied', '2f')"><label for="qk_female_dominant_pied_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Dominant Grey</span><div class="radio-group"><input type="radio" name="qk_female_grey" id="qk_female_grey_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'grey', 'none')"><label for="qk_female_grey_none">None</label><input type="radio" name="qk_female_grey" id="qk_female_grey_1f" value="1f" onchange="qkHandleOptionChange('female', 'grey', '1f')"><label for="qk_female_grey_1f">1F</label><input type="radio" name="qk_female_grey" id="qk_female_grey_2f" value="2f" onchange="qkHandleOptionChange('female', 'grey', '2f')"><label for="qk_female_grey_2f">2F</label></div></div>
+<div class="mutation-row"><span class="mutation-name">Edged (Dominant)</span><div class="radio-group"><input type="radio" name="qk_female_edged" id="qk_female_edged_none" value="none" checked="checked" onchange="qkHandleOptionChange('female', 'edged', 'none')"><label for="qk_female_edged_none">None</label><input type="radio" name="qk_female_edged" id="qk_female_edged_1f" value="1f" onchange="qkHandleOptionChange('female', 'edged', '1f')"><label for="qk_female_edged_1f">1F</label><input type="radio" name="qk_female_edged" id="qk_female_edged_2f" value="2f" onchange="qkHandleOptionChange('female', 'edged', '2f')"><label for="qk_female_edged_2f">2F</label></div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="results-card">
+        <div class="results-header">
+          <h2>Predicted Quaker Parrot Offspring</h2>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="qkCopyResults()">Copy Results as Text</button>
+            <span class="copy-status" id="qkCopyStatus"></span>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="sex-box male">
+            <div class="sex-box-header">Male Chicks (50% of Clutch)</div>
+            <ul class="outcome-list" id="qkMaleResults">
+              <li class="outcome-item">
+                <div class="outcome-desc">Green (Wild-Type)</div>
+                <span class="outcome-pct">100%</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sex-box female">
+            <div class="sex-box-header">Female Chicks (50% of Clutch)</div>
+            <ul class="outcome-list" id="qkFemaleResults">
+              <li class="outcome-item">
+                <div class="outcome-desc">Green (Wild-Type)</div>
+                <span class="outcome-pct">100%</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="notes">
+          <strong>Quaker Parrot Genetic Notes:</strong> Green is dominant over both Blue and Turquoise, while Blue and Turquoise are co-dominant with each other (one Blue allele + one Turquoise allele produces visual Turquoise-Blue). Females carry only one Z chromosome, so sex-linked mutations (Opaline, Pallid, Ino, Cinnamon, Crossover) are either Visual or Not Carried—hens cannot be split to sex-linked traits.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function formatPercent(prob) {
+      const pct = prob * 100;
+      return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(2).replace(/\.?0+$/, "")}%`;
+    }
+
+    function getLocusGametes(m, maleVal, femaleVal) {
+      if (m.mode === "sex-linked") {
+        const mAlleles = maleVal === "visual" ? [1, 1] : maleVal === "split" ? [1, 0] : [0, 0];
+        const fAlleles = femaleVal === "visual" ? [1, "W"] : [0, "W"];
+        const outcomes = [];
+        mAlleles.forEach(ma => {
+          fAlleles.forEach(fa => {
+            if (fa === "W") {
+              outcomes.push({ sex: "female", status: ma === 1 ? "visual" : "none", prob: 0.25 });
+            } else {
+              const sum = ma + fa;
+              outcomes.push({ sex: "male", status: sum === 2 ? "visual" : sum === 1 ? "split" : "none", prob: 0.25 });
+            }
+          });
+        });
+        return outcomes;
+      } else {
+        const toAlleles = val => (val === "visual" || val === "2f") ? [1, 1] : (val === "split" || val === "1f") ? [1, 0] : [0, 0];
+        const mAlleles = toAlleles(maleVal);
+        const fAlleles = toAlleles(femaleVal);
+        const outcomes = [];
+        mAlleles.forEach(ma => {
+          fAlleles.forEach(fa => {
+            const sum = ma + fa;
+            let status = "none";
+            if (m.mode === "recessive") {
+              status = sum === 2 ? "visual" : sum === 1 ? "split" : "none";
+            } else {
+              status = sum === 2 ? "2f" : sum === 1 ? "1f" : "none";
+            }
+            outcomes.push({ status, prob: 0.25 });
+          });
+        });
+        return outcomes;
+      }
+    }
+
+    function renderOutcomeList(items, elementId) {
+      const ul = document.getElementById(elementId);
+      ul.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "outcome-item";
+
+        const descDiv = document.createElement("div");
+        descDiv.className = "outcome-desc";
+        descDiv.textContent = item.visual;
+
+        if (item.splits) {
+          const splitSpan = document.createElement("span");
+          splitSpan.className = "outcome-splits";
+          splitSpan.textContent = `split ${item.splits}`;
+          descDiv.appendChild(splitSpan);
+        }
+
+        const pctSpan = document.createElement("span");
+        pctSpan.className = "outcome-pct";
+        pctSpan.textContent = formatPercent(item.prob);
+
+        li.appendChild(descDiv);
+        li.appendChild(pctSpan);
+        ul.appendChild(li);
+      });
+    }
+
+    /* ================= COCKATIEL LOGIC ================= */
+    const CT_MUTATIONS = [
+      { id: "lutino", name: "Lutino", mode: "sex-linked" },
+      { id: "cinnamon", name: "Cinnamon", mode: "sex-linked" },
+      { id: "pearl", name: "Pearl", mode: "sex-linked" },
+      { id: "sl_yellowcheek", name: "Sex-Linked Yellowcheek", mode: "sex-linked" },
+      { id: "sl_silver", name: "Sex-Linked Recessive Silver", mode: "sex-linked" },
+
+      { id: "pied", name: "Pied", mode: "recessive" },
+      { id: "whiteface", name: "Whiteface", mode: "recessive" },
+      { id: "pastelface", name: "Pastelface", mode: "recessive" },
+      { id: "creamface", name: "Creamface", mode: "recessive" },
+      { id: "bronze_fallow", name: "Bronze Fallow", mode: "recessive" },
+      { id: "ashen_fallow", name: "Ashen Fallow (Recessive Silver)", mode: "recessive" },
+      { id: "emerald", name: "Emerald", mode: "recessive" },
+      { id: "edged_rec", name: "Edged", mode: "recessive" },
+
+      { id: "dom_silver", name: "Dominant Silver", mode: "dominant" },
+      { id: "dom_yellowcheek", name: "Dominant Yellowcheek", mode: "dominant" },
+      { id: "dom_edged", name: "Dominant Edged", mode: "dominant" }
+    ];
+
+    const ctState = { male: {}, female: {} };
+    CT_MUTATIONS.forEach(m => {
+      ctState.male[m.id] = "none";
+      ctState.female[m.id] = "none";
+    });
+
+    function ctSyncRadios(sex) {
+      CT_MUTATIONS.forEach(m => {
+        const val = ctState[sex][m.id];
+        const el = document.getElementById(`ct_${sex}_${m.id}_${val}`);
+        if (el) el.checked = true;
+      });
+    }
+
+    function ctHandleOptionChange(sex, changedId, newVal) {
+      ctState[sex][changedId] = newVal;
+
+      const faceIds = ["whiteface", "pastelface", "creamface"];
+      if (faceIds.includes(changedId)) {
+        if (newVal === "visual") {
+          faceIds.forEach(id => {
+            if (id !== changedId) ctState[sex][id] = "none";
+          });
+        } else if (newVal === "split") {
+          faceIds.forEach(id => {
+            if (id !== changedId && ctState[sex][id] === "visual") {
+              ctState[sex][id] = "none";
+            }
+          });
+          const activeSplits = faceIds.filter(id => ctState[sex][id] === "split");
+          if (activeSplits.length > 2) {
+            for (const id of activeSplits) {
+              if (id !== changedId) {
+                ctState[sex][id] = "none";
+                break;
+              }
+            }
+          }
+        }
+        ctSyncRadios(sex);
+      }
+
+      ctUpdateAll();
+    }
+
+    function ctDescribeParent(sex) {
+      const visuals = [];
+      const splits = [];
+
+      CT_MUTATIONS.forEach(m => {
+        const val = ctState[sex][m.id];
+        if (val === "visual") visuals.push(m.name);
+        if (val === "1f") visuals.push("Single Factor " + m.name);
+        if (val === "2f") visuals.push("Double Factor " + m.name);
+        if (val === "split") splits.push(m.name);
+      });
+
+      const base = visuals.length > 0 ? visuals.join(" ") : "Wild-Type Grey (Normal)";
+      return splits.length > 0 ? `${base} split ${splits.join(", ")}` : base;
+    }
+
+    function ctGetFaceAlleles(sex) {
+      const wf = ctState[sex]["whiteface"];
+      const pf = ctState[sex]["pastelface"];
+      const cf = ctState[sex]["creamface"];
+
+      if (wf === "visual") return ["W", "W"];
+      if (pf === "visual") {
+        if (cf === "split") return ["P", "C"];
+        if (wf === "split") return ["P", "W"];
+        return ["P", "P"];
+      }
+      if (cf === "visual") {
+        if (wf === "split") return ["C", "W"];
+        return ["C", "C"];
+      }
+      const splits = [];
+      if (pf === "split") splits.push("P");
+      if (cf === "split") splits.push("C");
+      if (wf === "split") splits.push("W");
+      while (splits.length < 2) splits.unshift("N");
+      return splits.slice(0, 2);
+    }
+
+    function ctResolveFaceGenotype(a1, a2) {
+      const key = [a1, a2].sort().join("");
+      const map = {
+        "NN": { visual: null, splits: [] },
+        "NP": { visual: null, splits: ["Pastelface"] },
+        "CN": { visual: null, splits: ["Creamface"] },
+        "NW": { visual: null, splits: ["Whiteface"] },
+        "PP": { visual: "Pastelface", splits: [] },
+        "CP": { visual: "Pastelface", splits: ["Creamface"] },
+        "PW": { visual: "Pastelface", splits: ["Whiteface"] },
+        "CC": { visual: "Creamface", splits: [] },
+        "CW": { visual: "Creamface", splits: ["Whiteface"] },
+        "WW": { visual: "Whiteface", splits: [] }
+      };
+      return map[key] || { visual: null, splits: [] };
+    }
+
+    function ctComputeOffspring() {
+      const faceIds = ["whiteface", "pastelface", "creamface"];
+      const nonFaceMutations = CT_MUTATIONS.filter(m => !faceIds.includes(m.id));
+
+      let maleDist = [{ visuals: [], splits: [], prob: 1 }];
+      let femaleDist = [{ visuals: [], splits: [], prob: 1 }];
+
+      const mFace = ctGetFaceAlleles("male");
+      const fFace = ctGetFaceAlleles("female");
+      const faceOutcomes = {};
+      mFace.forEach(ma => {
+        fFace.forEach(fa => {
+          const res = ctResolveFaceGenotype(ma, fa);
+          const sig = `${res.visual || ""}|${res.splits.join(",")}`;
+          if (!faceOutcomes[sig]) faceOutcomes[sig] = { ...res, prob: 0 };
+          faceOutcomes[sig].prob += 0.25;
+        });
+      });
+
+      const applyAutosomal = (dist, outcomeMap) => {
+        const next = [];
+        dist.forEach(item => {
+          Object.values(outcomeMap).forEach(out => {
+            next.push({
+              visuals: out.visual ? [...item.visuals, out.visual] : [...item.visuals],
+              splits: [...item.splits, ...out.splits],
+              prob: item.prob * out.prob
+            });
+          });
+        });
+        return next;
+      };
+
+      maleDist = applyAutosomal(maleDist, faceOutcomes);
+      femaleDist = applyAutosomal(femaleDist, faceOutcomes);
+
+      nonFaceMutations.forEach(m => {
+        const rawOutcomes = getLocusGametes(m, ctState.male[m.id], ctState.female[m.id]);
+
+        if (m.mode === "sex-linked") {
+          const mMap = {};
+          const fMap = {};
+          rawOutcomes.forEach(o => {
+            if (o.sex === "male") {
+              if (!mMap[o.status]) mMap[o.status] = { status: o.status, prob: 0 };
+              mMap[o.status].prob += o.prob * 2;
+            } else {
+              if (!fMap[o.status]) fMap[o.status] = { status: o.status, prob: 0 };
+              fMap[o.status].prob += o.prob * 2;
+            }
+          });
+
+          const stepSL = (dist, map) => {
+            const next = [];
+            dist.forEach(item => {
+              Object.values(map).forEach(out => {
+                const v = [...item.visuals];
+                const s = [...item.splits];
+                if (out.status === "visual") v.push(m.name);
+                if (out.status === "split") s.push(m.name);
+                next.push({ visuals: v, splits: s, prob: item.prob * out.prob });
+              });
+            });
+            return next;
+          };
+
+          maleDist = stepSL(maleDist, mMap);
+          femaleDist = stepSL(femaleDist, fMap);
+        } else {
+          const aMap = {};
+          rawOutcomes.forEach(o => {
+            if (!aMap[o.status]) aMap[o.status] = { status: o.status, prob: 0 };
+            aMap[o.status].prob += o.prob;
+          });
+
+          const stepAuto = (dist, map) => {
+            const next = [];
+            dist.forEach(item => {
+              Object.values(map).forEach(out => {
+                const v = [...item.visuals];
+                const s = [...item.splits];
+                if (out.status === "visual") v.push(m.name);
+                if (out.status === "1f") v.push("Single Factor " + m.name);
+                if (out.status === "2f") v.push("Double Factor " + m.name);
+                if (out.status === "split") s.push(m.name);
+                next.push({ visuals: v, splits: s, prob: item.prob * out.prob });
+              });
+            });
+            return next;
+          };
+
+          maleDist = stepAuto(maleDist, aMap);
+          femaleDist = stepAuto(femaleDist, aMap);
+        }
+      });
+
+      const aggregate = dist => {
+        const grouped = {};
+        dist.forEach(d => {
+          const vLabel = d.visuals.length > 0 ? d.visuals.join(" ") : "Wild-Type Grey (Normal)";
+          const sLabel = d.splits.length > 0 ? d.splits.join(", ") : "";
+          const key = `${vLabel}||${sLabel}`;
+          if (!grouped[key]) grouped[key] = { visual: vLabel, splits: sLabel, prob: 0 };
+          grouped[key].prob += d.prob;
+        });
+        return Object.values(grouped).sort((a, b) => b.prob - a.prob);
+      };
+
+      return { males: aggregate(maleDist), females: aggregate(femaleDist) };
+    }
+
+    function ctUpdateAll() {
+      document.getElementById("ctMaleSummary").textContent = ctDescribeParent("male");
+      document.getElementById("ctFemaleSummary").textContent = ctDescribeParent("female");
+
+      const { males, females } = ctComputeOffspring();
+      renderOutcomeList(males, "ctMaleResults");
+      renderOutcomeList(females, "ctFemaleResults");
+    }
+
+    function ctResetAll() {
+      CT_MUTATIONS.forEach(m => {
+        ctState.male[m.id] = "none";
+        ctState.female[m.id] = "none";
+      });
+      ctSyncRadios("male");
+      ctSyncRadios("female");
+      ctUpdateAll();
+    }
+
+    function ctCopyResults() {
+      const { males, females } = ctComputeOffspring();
+      const lines = [
+        "COCKATIEL GENETIC CALCULATOR RESULTS",
+        "By: Amanda Waid McLemore — Mandi's House Of Parrots (Thomasville, AL)",
+        "",
+        `Male Parent: ${ctDescribeParent("male")}`,
+        `Female Parent: ${ctDescribeParent("female")}`,
+        "",
+        "MALE OFFSPRING:",
+        ...males.map(m => `- ${formatPercent(m.prob)} ${m.visual}${m.splits ? ` split ${m.splits}` : ""}`),
+        "",
+        "FEMALE OFFSPRING:",
+        ...females.map(f => `- ${formatPercent(f.prob)} ${f.visual}${f.splits ? ` split ${f.splits}` : ""}`)
+      ];
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        const status = document.getElementById("ctCopyStatus");
+        status.textContent = "Copied!";
+        setTimeout(() => { status.textContent = ""; }, 2000);
+      });
+    }
+
+    /* ================= QUAKER PARROT LOGIC ================= */
+    const QK_MUTATIONS = [
+      { id: "opaline", name: "Opaline", mode: "sex-linked" },
+      { id: "pallid", name: "Pallid", mode: "sex-linked" },
+      { id: "ino", name: "Ino", mode: "sex-linked" },
+      { id: "cinnamon", name: "Cinnamon", mode: "sex-linked" },
+      { id: "crossover", name: "Crossover (Pallid-Opaline)", mode: "sex-linked" },
+
+      { id: "fallow", name: "Fallow", mode: "recessive" },
+      { id: "pied", name: "Pied", mode: "recessive" },
+      { id: "dilute", name: "Dilute", mode: "recessive" },
+
+      { id: "dark_factor", name: "Dark Factor", mode: "dominant" },
+      { id: "misty", name: "Misty", mode: "dominant" },
+      { id: "dominant_pied", name: "Dominant Pied", mode: "dominant" },
+      { id: "grey", name: "Dominant Grey", mode: "dominant" },
+      { id: "edged", name: "Edged", mode: "dominant" }
+    ];
+
+    const qkState = {
+      male: { base: "green" },
+      female: { base: "green" }
+    };
+
+    QK_MUTATIONS.forEach(m => {
+      qkState.male[m.id] = "none";
+      qkState.female[m.id] = "none";
+    });
+
+    function qkSyncRadios(sex) {
+      const baseEl = document.getElementById(`qk_${sex}_base_${qkState[sex].base}`);
+      if (baseEl) baseEl.checked = true;
+      QK_MUTATIONS.forEach(m => {
+        const val = qkState[sex][m.id];
+        const el = document.getElementById(`qk_${sex}_${m.id}_${val}`);
+        if (el) el.checked = true;
+      });
+    }
+
+    function qkHandleBaseChange(sex, val) {
+      qkState[sex].base = val;
+      qkUpdateAll();
+    }
+
+    function qkHandleOptionChange(sex, changedId, newVal) {
+      qkState[sex][changedId] = newVal;
+      qkUpdateAll();
+    }
+
+    function qkGetBaseAlleles(baseVal) {
+      const map = {
+        "green": ["G", "G"],
+        "green_split_blue": ["G", "B"],
+        "green_split_turq": ["G", "T"],
+        "blue": ["B", "B"],
+        "turq_blue": ["T", "B"],
+        "turquoise": ["T", "T"]
+      };
+      return map[baseVal] || ["G", "G"];
+    }
+
+    function qkResolveBaseGenotype(a1, a2) {
+      const key = [a1, a2].sort().join("");
+      const map = {
+        "GG": { visual: "Green", splits: [] },
+        "BG": { visual: "Green", splits: ["Blue"] },
+        "GT": { visual: "Green", splits: ["Turquoise"] },
+        "BB": { visual: "Blue", splits: [] },
+        "BT": { visual: "Turquoise-Blue", splits: [] },
+        "TT": { visual: "Turquoise", splits: [] }
+      };
+      return map[key] || { visual: "Green", splits: [] };
+    }
+
+    function qkFormatVisualPhenotype(baseColor, visuals, dfState) {
+      const mods = [...visuals];
+      if (dfState === "1f") {
+        if (baseColor === "Green") baseColor = "Dark Green (1F Dark Factor)";
+        else if (baseColor === "Blue") baseColor = "Cobalt (1F Dark Factor Blue)";
+        else if (baseColor === "Turquoise") baseColor = "1F Dark Factor Turquoise";
+        else if (baseColor === "Turquoise-Blue") baseColor = "1F Dark Factor Turquoise-Blue";
+      } else if (dfState === "2f") {
+        if (baseColor === "Green") baseColor = "Olive (2F Dark Factor Green)";
+        else if (baseColor === "Blue") baseColor = "Mauve (2F Dark Factor Blue)";
+        else if (baseColor === "Turquoise") baseColor = "2F Dark Factor Turquoise";
+        else if (baseColor === "Turquoise-Blue") baseColor = "2F Dark Factor Turquoise-Blue";
+      }
+
+      const inoIdx = mods.indexOf("Ino");
+      if (inoIdx !== -1) {
+        if (baseColor.startsWith("Green")) mods[inoIdx] = "Lutino (Ino)";
+        else if (baseColor.startsWith("Blue")) mods[inoIdx] = "Albino (Blue Ino)";
+        else if (baseColor.startsWith("Turquoise")) mods[inoIdx] = "Creamino (Turquoise Ino)";
+      }
+
+      const parts = [baseColor, ...mods];
+      return parts.join(" ");
+    }
+
+    function qkDescribeParent(sex) {
+      const baseInfo = qkResolveBaseGenotype(...qkGetBaseAlleles(qkState[sex].base));
+      const visuals = [];
+      const splits = [...baseInfo.splits];
+      const dfState = qkState[sex]["dark_factor"];
+
+      QK_MUTATIONS.forEach(m => {
+        if (m.id === "dark_factor") return;
+        const val = qkState[sex][m.id];
+        if (val === "visual") visuals.push(m.name);
+        if (val === "1f") visuals.push("Single Factor " + m.name);
+        if (val === "2f") visuals.push("Double Factor " + m.name);
+        if (val === "split") splits.push(m.name);
+      });
+
+      const fullVisual = qkFormatVisualPhenotype(baseInfo.visual, visuals, dfState);
+      const displayBase = (fullVisual === "Green" && splits.length === 0) ? "Green (Wild-Type)" : fullVisual;
+      return splits.length > 0 ? `${displayBase} split ${splits.join(", ")}` : displayBase;
+    }
+
+    function qkComputeOffspring() {
+      const mBase = qkGetBaseAlleles(qkState.male.base);
+      const fBase = qkGetBaseAlleles(qkState.female.base);
+      const baseOutcomes = {};
+
+      mBase.forEach(ma => {
+        fBase.forEach(fa => {
+          const res = qkResolveBaseGenotype(ma, fa);
+          const sig = `${res.visual}|${res.splits.join(",")}`;
+          if (!baseOutcomes[sig]) baseOutcomes[sig] = { ...res, prob: 0 };
+          baseOutcomes[sig].prob += 0.25;
+        });
+      });
+
+      let maleDist = [];
+      let femaleDist = [];
+
+      Object.values(baseOutcomes).forEach(bo => {
+        maleDist.push({ baseColor: bo.visual, dfState: "none", visuals: [], splits: [...bo.splits], prob: bo.prob });
+        femaleDist.push({ baseColor: bo.visual, dfState: "none", visuals: [], splits: [...bo.splits], prob: bo.prob });
+      });
+
+      QK_MUTATIONS.forEach(m => {
+        const rawOutcomes = getLocusGametes(m, qkState.male[m.id], qkState.female[m.id]);
+
+        if (m.mode === "sex-linked") {
+          const mMap = {};
+          const fMap = {};
+          rawOutcomes.forEach(o => {
+            if (o.sex === "male") {
+              if (!mMap[o.status]) mMap[o.status] = { status: o.status, prob: 0 };
+              mMap[o.status].prob += o.prob * 2;
+            } else {
+              if (!fMap[o.status]) fMap[o.status] = { status: o.status, prob: 0 };
+              fMap[o.status].prob += o.prob * 2;
+            }
+          });
+
+          const stepSL = (dist, map) => {
+            const next = [];
+            dist.forEach(item => {
+              Object.values(map).forEach(out => {
+                const v = [...item.visuals];
+                const s = [...item.splits];
+                if (out.status === "visual") v.push(m.name);
+                if (out.status === "split") s.push(m.name);
+                next.push({ baseColor: item.baseColor, dfState: item.dfState, visuals: v, splits: s, prob: item.prob * out.prob });
+              });
+            });
+            return next;
+          };
+
+          maleDist = stepSL(maleDist, mMap);
+          femaleDist = stepSL(femaleDist, fMap);
+        } else {
+          const aMap = {};
+          rawOutcomes.forEach(o => {
+            if (!aMap[o.status]) aMap[o.status] = { status: o.status, prob: 0 };
+            aMap[o.status].prob += o.prob;
+          });
+
+          const stepAuto = (dist, map) => {
+            const next = [];
+            dist.forEach(item => {
+              Object.values(map).forEach(out => {
+                const v = [...item.visuals];
+                const s = [...item.splits];
+                let df = item.dfState;
+                if (m.id === "dark_factor") {
+                  df = out.status;
+                } else {
+                  if (out.status === "visual") v.push(m.name);
+                  if (out.status === "1f") v.push("Single Factor " + m.name);
+                  if (out.status === "2f") v.push("Double Factor " + m.name);
+                  if (out.status === "split") s.push(m.name);
+                }
+                next.push({ baseColor: item.baseColor, dfState: df, visuals: v, splits: s, prob: item.prob * out.prob });
+              });
+            });
+            return next;
+          };
+
+          maleDist = stepAuto(maleDist, aMap);
+          femaleDist = stepAuto(femaleDist, aMap);
+        }
+      });
+
+      const aggregate = dist => {
+        const grouped = {};
+        dist.forEach(d => {
+          let vLabel = qkFormatVisualPhenotype(d.baseColor, d.visuals, d.dfState);
+          const sLabel = d.splits.length > 0 ? d.splits.join(", ") : "";
+          if (vLabel === "Green" && !sLabel) vLabel = "Green (Wild-Type)";
+          const key = `${vLabel}||${sLabel}`;
+          if (!grouped[key]) grouped[key] = { visual: vLabel, splits: sLabel, prob: 0 };
+          grouped[key].prob += d.prob;
+        });
+        return Object.values(grouped).sort((a, b) => b.prob - a.prob);
+      };
+
+      return { males: aggregate(maleDist), females: aggregate(femaleDist) };
+    }
+
+    function qkUpdateAll() {
+      document.getElementById("qkMaleSummary").textContent = qkDescribeParent("male");
+      document.getElementById("qkFemaleSummary").textContent = qkDescribeParent("female");
+
+      const { males, females } = qkComputeOffspring();
+      renderOutcomeList(males, "qkMaleResults");
+      renderOutcomeList(females, "qkFemaleResults");
+    }
+
+    function qkResetAll() {
+      qkState.male.base = "green";
+      qkState.female.base = "green";
+      QK_MUTATIONS.forEach(m => {
+        qkState.male[m.id] = "none";
+        qkState.female[m.id] = "none";
+      });
+      qkSyncRadios("male");
+      qkSyncRadios("female");
+      qkUpdateAll();
+    }
+
+    function qkCopyResults() {
+      const { males, females } = qkComputeOffspring();
+      const lines = [
+        "QUAKER PARROT GENETIC CALCULATOR RESULTS",
+        "By: Amanda Waid McLemore — Mandi's House Of Parrots (Thomasville, AL)",
+        "",
+        `Male Parent: ${qkDescribeParent("male")}`,
+        `Female Parent: ${qkDescribeParent("female")}`,
+        "",
+        "MALE OFFSPRING:",
+        ...males.map(m => `- ${formatPercent(m.prob)} ${m.visual}${m.splits ? ` split ${m.splits}` : ""}`),
+        "",
+        "FEMALE OFFSPRING:",
+        ...females.map(f => `- ${formatPercent(f.prob)} ${f.visual}${f.splits ? ` split ${f.splits}` : ""}`)
+      ];
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        const status = document.getElementById("qkCopyStatus");
+        status.textContent = "Copied!";
+        setTimeout(() => { status.textContent = ""; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
